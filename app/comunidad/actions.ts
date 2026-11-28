@@ -3,7 +3,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-export async function createPost(_prev: any, formData: FormData) {
+export type ActionState = { error: string | null };
+
+export async function createPost(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "No autenticado" };
@@ -18,7 +20,7 @@ export async function createPost(_prev: any, formData: FormData) {
   redirect(`/comunidad/${data.id}`);
 }
 
-export async function createComment(_prev: any, formData: FormData) {
+export async function createComment(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "No autenticado" };

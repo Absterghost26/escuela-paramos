@@ -1,6 +1,6 @@
 "use client";
 import { useFormState, useFormStatus } from "react-dom";
-import { createComment } from "@/app/comunidad/actions";
+import { createComment, type ActionState } from "@/app/comunidad/actions";
 import { Loader2 } from "lucide-react";
 
 function SubmitBtn() {
@@ -13,7 +13,8 @@ function SubmitBtn() {
 }
 
 export function CommentForm({ postId }: { postId: string }) {
-  const [state, formAction] = useFormState(createComment, { error: null });
+  const initialState: ActionState = { error: null };
+  const [state, formAction] = useFormState(createComment, initialState);
   return (
     <form action={formAction} className="mt-6 flex gap-3 items-start">
       <input type="hidden" name="postId" value={postId} />

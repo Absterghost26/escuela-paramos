@@ -1,6 +1,6 @@
 "use client";
 import { useFormState, useFormStatus } from "react-dom";
-import { createPost } from "@/app/comunidad/actions";
+import { createPost, type ActionState } from "@/app/comunidad/actions";
 import { Loader2, AlertCircle } from "lucide-react";
 
 function SubmitBtn() {
@@ -13,7 +13,8 @@ function SubmitBtn() {
 }
 
 export function PostForm() {
-  const [state, formAction] = useFormState(createPost, { error: null });
+  const initialState: ActionState = { error: null };
+  const [state, formAction] = useFormState(createPost, initialState);
   return (
     <form action={formAction} className="space-y-4">
       {state?.error && (
