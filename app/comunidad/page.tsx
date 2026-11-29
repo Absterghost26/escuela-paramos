@@ -28,7 +28,7 @@ export default async function ComunidadPage() {
 
   return (
     <div className="min-h-screen bg-mist-50">
-      <AppNavbar user={user ? { email: user.email!, fullName: profile?.full_name, region: profile?.region } : null} />
+      <AppNavbar user={user ? { email: user.email!, fullName: profile?.full_name, region: profile?.region, role: profile?.role } : null} />
       
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="mb-8">

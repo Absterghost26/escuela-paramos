@@ -14,7 +14,7 @@ export default async function CoursePage({
   if (!user) redirect("/login");
 
   const [{ data: profile }, { data: course }] = await Promise.all([
-    supabase.from("profiles").select("full_name, region").eq("id", user.id).single(),
+    supabase.from("profiles").select("full_name, region, role").eq("id", user.id).single(),
     supabase.from("courses").select("*").eq("slug", params.slug).single(),
   ]);
 
@@ -44,6 +44,7 @@ export default async function CoursePage({
           email: user.email!,
           fullName: profile?.full_name,
           region: profile?.region,
+          role: profile?.role,
         }}
       />
 

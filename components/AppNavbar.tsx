@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Mountain, LogOut, Menu, X, User as UserIcon, MapPin, UserCircle } from "lucide-react";
+import { Mountain, LogOut, Menu, X, User as UserIcon, MapPin, UserCircle, ShieldAlert } from "lucide-react";
 import { logoutAction } from "@/app/(auth)/actions";
 import { cn } from "@/lib/utils";
 
@@ -14,7 +14,7 @@ const LINKS = [
   { href: "/comunidad", label: "Comunidad" },
 ];
 
-export function AppNavbar({ user }: { user?: { email: string; fullName?: string | null; region?: string | null } | null }) {
+export function AppNavbar({ user }: { user?: { email: string; fullName?: string | null; region?: string | null; role?: string } | null }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -64,6 +64,12 @@ export function AppNavbar({ user }: { user?: { email: string; fullName?: string 
                           <p className="text-xs text-mist-500">Region</p>
                           <p className="text-sm text-paramo-700 flex items-center gap-1"><MapPin className="w-3 h-3" /> {user.region}</p>
                         </div>
+                      )}
+                      
+                      {user.role === 'admin' && (
+                        <Link href="/admin/denuncias" onClick={() => setMenuOpen(false)} className="w-full text-left px-3 py-2 text-sm text-red-600 font-bold hover:bg-red-50 flex items-center gap-2 transition">
+                          <ShieldAlert className="w-4 h-4" /> Moderación
+                        </Link>
                       )}
                       <Link href="/perfil" onClick={() => setMenuOpen(false)} className="w-full text-left px-3 py-2 text-sm text-mist-700 hover:bg-mist-50 flex items-center gap-2 transition">
                         <UserCircle className="w-4 h-4" /> Mi Perfil

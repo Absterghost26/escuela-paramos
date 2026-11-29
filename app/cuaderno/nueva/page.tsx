@@ -12,14 +12,14 @@ export default async function NuevaObservacionPage() {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("full_name, region")
+    .select("full_name, region, role")
     .eq("id", user.id)
     .single();
 
   return (
     <div className="min-h-screen bg-mist-50">
       <AppNavbar
-        user={{ email: user.email!, fullName: profile?.full_name, region: profile?.region }}
+        user={{ email: user.email!, fullName: profile?.full_name, region: profile?.region, role: profile?.role }}
       />
       <main className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <Link

@@ -19,7 +19,7 @@ export default async function PerfilPage() {
 
   return (
     <div className="min-h-screen bg-mist-50">
-      <AppNavbar user={{ email: user.email!, fullName: profile?.full_name, region: profile?.region }} />
+      <AppNavbar user={{ email: user.email!, fullName: profile?.full_name, region: profile?.region, role: profile?.role }} />
       
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-mist-200 shadow-sm mb-8 relative overflow-hidden">

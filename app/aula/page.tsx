@@ -16,7 +16,7 @@ export default async function AulaPage() {
     { data: lessons, error: errLessons },
     { data: progress, error: errProgress }
   ] = await Promise.all([
-    supabase.from("profiles").select("full_name, region").eq("id", user.id).single(),
+    supabase.from("profiles").select("full_name, region, role").eq("id", user.id).single(),
     supabase.from("courses").select("*").order("created_at"),
     supabase.from("lessons").select("id, course_id"),
     supabase.from("lesson_progress").select("lesson_id").eq("user_id", user.id),
@@ -51,6 +51,7 @@ export default async function AulaPage() {
           email: user.email!,
           fullName: profile?.full_name,
           region: profile?.region,
+          role: profile?.role,
         }}
       />
 

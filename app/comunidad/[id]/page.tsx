@@ -11,7 +11,7 @@ export default async function PostDetailPage({ params }: { params: { id: string 
 
   let profile = null;
   if (user) {
-    const { data } = await supabase.from("profiles").select("full_name, region").eq("id", user.id).single();
+    const { data } = await supabase.from("profiles").select("full_name, region, role").eq("id", user.id).single();
     profile = data;
   }
 
@@ -24,7 +24,7 @@ export default async function PostDetailPage({ params }: { params: { id: string 
 
   return (
     <div className="min-h-screen bg-mist-50">
-      <AppNavbar user={user ? { email: user.email!, fullName: profile?.full_name, region: profile?.region } : null} />
+      <AppNavbar user={user ? { email: user.email!, fullName: profile?.full_name, region: profile?.region, role: profile?.role } : null} />
       
       <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <Link href="/comunidad" className="inline-flex items-center gap-1.5 text-sm text-mist-600 hover:text-paramo-700 mb-6">
