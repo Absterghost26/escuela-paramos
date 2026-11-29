@@ -1,9 +1,8 @@
-import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { AppNavbar } from "@/components/AppNavbar";
 import { PostForm } from "@/components/PostForm";
-import { MessageSquare, AlertTriangle, ShieldAlert, Info, User } from "lucide-react";
+import { MessageSquare, AlertTriangle, ShieldAlert, Info, User, LogIn } from "lucide-react";
 
 const ALERT_STYLES: Record<string, any> = {
   critical: { bg: "bg-red-50", border: "border-red-200", text: "text-red-800", icon: ShieldAlert, iconColor: "text-red-600" },
@@ -14,17 +13,21 @@ const ALERT_STYLES: Record<string, any> = {
 export default async function ComunidadPage() {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
   
-  const [{ data: profile }, { data: posts }, { data: alerts }] = await Promise.all([
-    supabase.from("profiles").select("full_name, region").eq("id", user.id).single(),
+  let profile = null;
+  if (user) {
+    const { data } = await supabase.from("profiles").select("full_name, region").eq("id", user.id).single();
+    profile = data;
+  }
+  
+  const [{ data: posts }, { data: alerts }] = await Promise.all([
     supabase.from("posts").select("*, profiles(full_name)").order("created_at", { ascending: false }),
     supabase.from("alerts").select("*").order("created_at", { ascending: false }).limit(3),
   ]);
 
   return (
     <div className="min-h-screen bg-mist-50">
-      <AppNavbar user={{ email: user.email!, fullName: profile?.full_name, region: profile?.region }} />
+      <AppNavbar user={user ? { email: user.email!, fullName: profile?.full_name, region: profile?.region } : null} />
       
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="mb-8">
@@ -32,7 +35,6 @@ export default async function ComunidadPage() {
           <p className="mt-2 text-mist-600">Comparte saberes, coordina acciones y mantente alerta.</p>
         </div>
 
-        {/* Alertas Recientes */}
         {alerts && alerts.length > 0 && (
           <div className="mb-8 space-y-3">
             <h2 className="text-lg font-bold text-paramo-900 mb-3">Centro de Alertas</h2>
@@ -45,9 +47,7 @@ export default async function ComunidadPage() {
                   <div>
                     <h3 className="font-bold">{alert.title}</h3>
                     <p className="text-sm mt-0.5">{alert.message}</p>
-                    <span className="text-xs opacity-70 mt-1 block">
-                      {new Date(alert.created_at).toLocaleString('es-CO')}
-                    </span>
+                    <span className="text-xs opacity-70 mt-1 block">{new Date(alert.created_at).toLocaleString('es-CO')}</span>
                   </div>
                 </div>
               );
@@ -59,7 +59,16 @@ export default async function ComunidadPage() {
           <div className="md:col-span-1">
             <div className="bg-white rounded-2xl p-6 border border-mist-200 shadow-sm sticky top-24">
               <h2 className="text-lg font-bold text-paramo-900 mb-4">Nueva publicación</h2>
-              <PostForm />
+              {user ? (
+                <PostForm />
+              ) : (
+                <div className="text-center py-6">
+                  <p className="text-sm text-mist-600 mb-4">Debes iniciar sesión para publicar.</p>
+                  <Link href="/login" className="inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 bg-paramo-700 text-white font-semibold rounded-lg hover:bg-paramo-800 transition">
+                    <LogIn className="w-4 h-4" /> Iniciar Sesión
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
           
@@ -67,7 +76,7 @@ export default async function ComunidadPage() {
             {(!posts || posts.length === 0) ? (
               <div className="p-10 text-center bg-white rounded-2xl border border-dashed border-mist-300">
                 <MessageSquare className="w-10 h-10 text-mist-400 mx-auto mb-3" />
-                <p className="text-mist-600">Aun no hay conversaciones. ¡Inicia la primera!</p>
+                <p className="text-mist-600">Aun no hay conversaciones.</p>
               </div>
             ) : (
               posts.map(post => (

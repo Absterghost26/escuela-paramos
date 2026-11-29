@@ -1,6 +1,6 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, MessageSquare, User } from "lucide-react";
+import { ArrowLeft, MessageSquare, User, LogIn } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { AppNavbar } from "@/components/AppNavbar";
 import { CommentForm } from "@/components/CommentForm";
@@ -8,10 +8,14 @@ import { CommentForm } from "@/components/CommentForm";
 export default async function PostDetailPage({ params }: { params: { id: string } }) {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
 
-  const [{ data: profile }, { data: post }, { data: comments }] = await Promise.all([
-    supabase.from("profiles").select("full_name, region").eq("id", user.id).single(),
+  let profile = null;
+  if (user) {
+    const { data } = await supabase.from("profiles").select("full_name, region").eq("id", user.id).single();
+    profile = data;
+  }
+
+  const [{ data: post }, { data: comments }] = await Promise.all([
     supabase.from("posts").select("*, profiles(full_name)").eq("id", params.id).single(),
     supabase.from("comments").select("*, profiles(full_name)").eq("post_id", params.id).order("created_at", { ascending: true }),
   ]);
@@ -20,7 +24,7 @@ export default async function PostDetailPage({ params }: { params: { id: string 
 
   return (
     <div className="min-h-screen bg-mist-50">
-      <AppNavbar user={{ email: user.email!, fullName: profile?.full_name, region: profile?.region }} />
+      <AppNavbar user={user ? { email: user.email!, fullName: profile?.full_name, region: profile?.region } : null} />
       
       <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <Link href="/comunidad" className="inline-flex items-center gap-1.5 text-sm text-mist-600 hover:text-paramo-700 mb-6">
@@ -35,15 +39,12 @@ export default async function PostDetailPage({ params }: { params: { id: string 
             <span>•</span>
             <span>{new Date(post.created_at).toLocaleString('es-CO')}</span>
           </div>
-          <div className="mt-6 text-mist-700 leading-relaxed whitespace-pre-line">
-            {post.content}
-          </div>
+          <div className="mt-6 text-mist-700 leading-relaxed whitespace-pre-line">{post.content}</div>
         </article>
 
         <div className="mt-8">
           <h2 className="text-lg font-bold text-paramo-900 mb-4 flex items-center gap-2">
-            <MessageSquare className="w-5 h-5 text-paramo-600" /> 
-            Respuestas ({(comments || []).length})
+            <MessageSquare className="w-5 h-5 text-paramo-600" /> Respuestas ({(comments || []).length})
           </h2>
           
           <div className="space-y-4">
@@ -61,7 +62,16 @@ export default async function PostDetailPage({ params }: { params: { id: string 
           </div>
 
           <div className="mt-4 bg-white rounded-xl p-4 border border-mist-200">
-            <CommentForm postId={post.id} />
+            {user ? (
+              <CommentForm postId={post.id} />
+            ) : (
+              <div className="text-center py-4">
+                <p className="text-sm text-mist-600 mb-3">Inicia sesión para responder a esta publicación.</p>
+                <Link href="/login" className="inline-flex items-center gap-2 px-5 py-2 bg-paramo-700 text-white rounded-lg font-semibold hover:bg-paramo-800 transition">
+                  <LogIn className="w-4 h-4" /> Iniciar Sesión
+                </Link>
+              </div>
+            )}
           </div>
         </div>
       </main>
