@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { AppNavbar } from "@/components/AppNavbar";
-import { removePost } from "@/app/comunidad/actions";
+import { RemoveButton } from "@/components/RemoveButton";
 import { ShieldAlert, Phone, User, ExternalLink, CheckCircle } from "lucide-react";
 
 export default async function AdminReportsPage() {
@@ -91,11 +91,7 @@ export default async function AdminReportsPage() {
                         Ver perfil del autor
                       </Link>
                       {report.status === 'active' ? (
-                        <form action={removePost.bind(null, report.id)}>
-                          <button type="submit" className="px-4 py-2 bg-red-600 text-white font-semibold text-sm rounded-lg hover:bg-red-700 transition">
-                            Retirar publicación
-                          </button>
-                        </form>
+                        <RemoveButton postId={report.id} />
                       ) : (
                         <span className="px-4 py-2 bg-mist-200 text-mist-500 font-semibold text-sm rounded-lg">
                           Ya retirada
