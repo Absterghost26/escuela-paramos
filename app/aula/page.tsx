@@ -16,7 +16,7 @@ export default async function AulaPage() {
     { data: lessons, error: errLessons },
     { data: progress, error: errProgress }
   ] = await Promise.all([
-    supabase.from("profiles").select("full_name, region, role").eq("id", user.id).single(),
+    supabase.from("profiles").select("full_name, region, role, avatar_url").eq("id", user.id).single(),
     supabase.from("courses").select("*").order("created_at"),
     supabase.from("lessons").select("id, course_id"),
     supabase.from("lesson_progress").select("lesson_id").eq("user_id", user.id),
@@ -46,13 +46,14 @@ export default async function AulaPage() {
 
   return (
     <div className="min-h-screen bg-mist-50">
-      <AppNavbar
-        user={{
-          email: user.email!,
-          fullName: profile?.full_name,
-          region: profile?.region,
-          role: profile?.role,
-        }}
+      <AppNavbar 
+        user={user ? { 
+          email: user.email!, 
+          fullName: profile?.full_name, 
+          region: profile?.region, 
+          role: profile?.role, 
+          avatarUrl: profile?.avatar_url 
+        } : null} 
       />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">

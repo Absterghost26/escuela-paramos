@@ -1,8 +1,8 @@
 "use client";
 import { useFormState, useFormStatus } from "react-dom";
-import { useState } from "react";
 import { createReport, type ActionState } from "@/app/comunidad/actions";
-import { Loader2, AlertCircle, Upload } from "lucide-react";
+import { Loader2, AlertCircle, Upload, ShieldCheck, UserCircle } from "lucide-react";
+import Link from "next/link";
 
 function SubmitBtn() {
   const { pending } = useFormStatus();
@@ -13,8 +13,9 @@ function SubmitBtn() {
   );
 }
 
-export function ReportForm({ defaultPhone }: { defaultPhone: string }) {
+export function ReportForm({ phone }: { phone: string }) {
   const [state, formAction] = useFormState(createReport, { error: null });
+  const lastFour = phone ? phone.slice(-4) : "No registrado";
 
   return (
     <form action={formAction} className="space-y-5">
@@ -38,10 +39,15 @@ export function ReportForm({ defaultPhone }: { defaultPhone: string }) {
         <label htmlFor="is_anonymous" className="text-sm font-medium cursor-pointer">Publicar como Anónimo (tu nombre no será público).</label>
       </div>
 
-      <div>
-        <label className="block text-sm font-semibold mb-1">Celular de contacto</label>
-        <p className="text-xs text-mist-500 mb-2">Este número solo es visible para los moderadores para verificar la información.</p>
-        <input name="contact_phone" type="tel" defaultValue={defaultPhone} required placeholder="Ej: 3001234567" className="w-full px-4 py-3 border border-mist-300 rounded-xl text-sm focus:ring-2 focus:ring-red-500 focus:outline-none" />
+      <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl flex items-start gap-3">
+        <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+        <div>
+          <p className="text-sm font-bold text-emerald-900">Teléfono de verificación</p>
+          <p className="text-xs text-emerald-700 mt-1">
+            Tu denuncia quedará registrada con el celular terminado en <strong>****{lastFour}</strong>. 
+            Si necesitas cambiarlo, puedes hacerlo en <Link href="/perfil" className="underline font-semibold">tu perfil</Link>.
+          </p>
+        </div>
       </div>
 
       <div>

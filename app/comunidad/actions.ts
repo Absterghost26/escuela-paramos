@@ -30,10 +30,13 @@ export async function createReport(_prev: ActionState, formData: FormData): Prom
   const title = String(formData.get("title"));
   const content = String(formData.get("content"));
   const isAnonymous = formData.get("is_anonymous") === "on";
-  const contactPhone = String(formData.get("contact_phone") || "");
   const acceptWarning = formData.get("accept_warning") === "on";
 
-  if (!contactPhone || !acceptWarning) return { error: "Debes dejar un celular y aceptar el aviso legal." };
+  if (!acceptWarning) return { error: "Debes aceptar el aviso legal." };
+
+  // Obtener el telefono desde el perfil
+  const { data: profile } = await supabase.from("profiles").select("phone").eq("id", user.id).single();
+  if (!profile?.phone) return { error: "Debes registrar un número de celular en tu perfil antes de hacer una denuncia." };
 
   let attachmentUrl = null;
   const file = formData.get("attachment") as File | null;
@@ -53,7 +56,7 @@ export async function createReport(_prev: ActionState, formData: FormData): Prom
   if (error) return { error: error.message };
 
   if (post) {
-    const { error: phoneErr } = await supabase.from("post_reports").insert({ post_id: post.id, contact_phone: contactPhone });
+    const { error: phoneErr } = await supabase.from("post_reports").insert({ post_id: post.id, contact_phone: profile.phone });
     if (phoneErr) {
       await supabase.from("posts").delete().eq("id", post.id);
       return { error: "Error de seguridad al guardar el celular." };
@@ -70,13 +73,10 @@ export async function createComment(_prev: ActionState, formData: FormData): Pro
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "No autenticado" };
-  
   const postId = String(formData.get("postId"));
   const content = String(formData.get("content"));
-  
   const { error } = await supabase.from("comments").insert({ post_id: postId, author_id: user.id, content });
   if (error) return { error: error.message };
-  
   revalidatePath(`/comunidad/${postId}`);
   return { error: null };
 }

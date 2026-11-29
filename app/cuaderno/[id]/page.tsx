@@ -11,7 +11,7 @@ export default async function ObservationDetailPage({ params }: { params: { id: 
   if (!user) redirect("/login");
 
   const [{ data: profile }, { data: obs }] = await Promise.all([
-    supabase.from("profiles").select("full_name, region, role").eq("id", user.id).single(),
+    supabase.from("profiles").select("full_name, region, role, avatar_url").eq("id", user.id).single(),
     supabase.from("observations").select("*").eq("id", params.id).single(),
   ]);
 
@@ -19,8 +19,14 @@ export default async function ObservationDetailPage({ params }: { params: { id: 
 
   return (
     <div className="min-h-screen bg-mist-50">
-      <AppNavbar
-        user={{ email: user.email!, fullName: profile?.full_name, region: profile?.region, role: profile?.role }}
+      <AppNavbar 
+        user={user ? { 
+          email: user.email!, 
+          fullName: profile?.full_name, 
+          region: profile?.region, 
+          role: profile?.role, 
+          avatarUrl: profile?.avatar_url 
+        } : null} 
       />
       <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <Link

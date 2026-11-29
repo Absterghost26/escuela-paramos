@@ -13,7 +13,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             <Mountain className="w-5 h-5" />
           </span>
           <div className="flex flex-col leading-tight">
-            <span className="font-bold text-sm">Escuela Popular</span>
+            <span className="font-bold text-sm">Escuela de Monitoreo Comunitario</span>
             <span className="text-[10px] text-mist-300 uppercase tracking-wide">
               Comunitaria
             </span>
@@ -47,7 +47,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </div>
 
         <p className="relative text-xs text-paramo-200/60">
-          Escuela Popular
+          Escuela de Monitoreo Comunitario
         </p>
       </div>
 

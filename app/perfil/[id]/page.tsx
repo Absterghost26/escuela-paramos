@@ -15,7 +15,7 @@ export default async function PublicProfilePage({ params }: { params: { id: stri
   // Obtener mis datos (para saber si soy admin o el mismo usuario)
   let myProfile = null;
   if (user) {
-    const { data } = await supabase.from("profiles").select("full_name, region, role").eq("id", user.id).single();
+    const { data } = await supabase.from("profiles").select("full_name, region, role, avatar_url").eq("id", user.id).single();
     myProfile = data;
   }
 
@@ -41,7 +41,15 @@ export default async function PublicProfilePage({ params }: { params: { id: stri
 
   return (
     <div className="min-h-screen bg-mist-50">
-      <AppNavbar user={user ? { email: user.email!, fullName: myProfile?.full_name, region: myProfile?.region } : null} />
+      <AppNavbar 
+        user={user ? { 
+          email: user.email!, 
+          fullName: myProfile?.full_name, 
+          region: myProfile?.region, 
+          role: myProfile?.role, 
+          avatarUrl: myProfile?.avatar_url 
+        } : null} 
+      />
       
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         {/* Cabecera del Perfil */}

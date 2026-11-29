@@ -10,7 +10,7 @@ export default async function AdminReportsPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: myProfile } = await supabase.from("profiles").select("role, full_name, region").eq("id", user.id).single();
+  const { data: myProfile } = await supabase.from("profiles").select("role, full_name, region, avatar_url").eq("id", user.id).single();
   if (myProfile?.role !== 'admin') redirect("/aula");
 
   // 1. Traer las denuncias con el perfil del autor
@@ -32,7 +32,15 @@ export default async function AdminReportsPage() {
 
   return (
     <div className="min-h-screen bg-mist-50">
-      <AppNavbar user={{ email: user.email!, fullName: myProfile.full_name, region: myProfile.region, role: myProfile.role }} />
+      <AppNavbar 
+        user={user ? { 
+          email: user.email!, 
+          fullName: myProfile?.full_name, 
+          region: myProfile?.region, 
+          role: myProfile?.role, 
+          avatarUrl: myProfile?.avatar_url 
+        } : null} 
+      />
       
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="mb-8 flex items-center gap-3">
