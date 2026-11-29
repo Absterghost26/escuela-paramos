@@ -3,6 +3,7 @@ import { Hero } from "@/components/Hero";
 import { Pillars } from "@/components/Pillars";
 import { HowItWorks } from "@/components/HowItWorks";
 import { Footer } from "@/components/Footer";
+import { ReportCTA } from "@/components/ReportCTA";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function Home() {
@@ -14,6 +15,7 @@ export default async function Home() {
       <Navbar user={user ? { email: user.email! } : null} />
       <Hero />
       <Pillars />
+      <ReportCTA user={user} />
       <HowItWorks />
       <Footer />
     </main>
