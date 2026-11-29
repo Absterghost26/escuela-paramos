@@ -32,28 +32,18 @@ export async function createPost(_prev: ActionState, formData: FormData): Promis
     attachmentUrl = publicUrl;
   }
   
-  // Insertar el post principal
   const { data: post, error } = await supabase.from("posts").insert({ 
-    author_id: user.id, 
-    title, 
-    content,
-    is_report: isReport,
-    is_anonymous: isAnonymous,
-    attachment_url: attachmentUrl
+    author_id: user.id, title, content, is_report: isReport, is_anonymous: isAnonymous, attachment_url: attachmentUrl
   }).select("id").single();
   
   if (error) return { error: error.message };
 
-  // Si es denuncia, guardar el telefono. Si falla, borramos el post para no dejar datos incompletos.
   if (isReport && post) {
     const { error: phoneErr } = await supabase.from("post_reports").insert({ post_id: post.id, contact_phone: contactPhone });
-    
     if (phoneErr) {
-      console.error("Error guardando telefono:", phoneErr);
       await supabase.from("posts").delete().eq("id", post.id);
-      return { error: "Hubo un error de seguridad al guardar el celular. Intenta de nuevo." };
+      return { error: "Hubo un error de seguridad al guardar el celular." };
     }
-    
     await supabase.from("admin_notifications").insert({ post_id: post.id });
   }
   
@@ -76,21 +66,24 @@ export async function createComment(_prev: ActionState, formData: FormData): Pro
   return { error: null };
 }
 
-export async function removePost(postId: string) {
+// Función corregida: Ahora devuelve Promise<void> en lugar de un objeto
+export async function removePost(postId: string): Promise<void> {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "No autenticado" };
+  if (!user) return;
 
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-  if (profile?.role !== 'admin') return { error: "No autorizado" };
+  if (profile?.role !== 'admin') return;
 
   const { error } = await supabase.from("posts").update({ status: 'removed' }).eq("id", postId);
-  if (error) return { error: error.message };
+  if (error) {
+    console.error("Error al retirar:", error.message);
+    return;
+  }
 
   await supabase.from("admin_notifications").update({ is_read: true }).eq("post_id", postId);
   
   revalidatePath("/comunidad");
   revalidatePath(`/comunidad/${postId}`);
   revalidatePath("/admin/denuncias");
-  return { error: null };
 }
