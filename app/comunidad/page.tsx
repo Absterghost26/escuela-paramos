@@ -2,7 +2,8 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { AppNavbar } from "@/components/AppNavbar";
 import { PostForm } from "@/components/PostForm";
-import { MessageSquare, AlertTriangle, ShieldAlert, Info, User, LogIn } from "lucide-react";
+import { PostCard, type PostWithAuthor } from "@/components/PostCard";
+import { MessageSquare, AlertTriangle, ShieldAlert, Info, LogIn } from "lucide-react";
 
 const ALERT_STYLES: Record<string, any> = {
   critical: { bg: "bg-red-50", border: "border-red-200", text: "text-red-800", icon: ShieldAlert, iconColor: "text-red-600" },
@@ -16,7 +17,7 @@ export default async function ComunidadPage() {
   
   let profile = null;
   if (user) {
-    const { data } = await supabase.from("profiles").select("full_name, region").eq("id", user.id).single();
+    const { data } = await supabase.from("profiles").select("full_name, region, role").eq("id", user.id).single();
     profile = data;
   }
   
@@ -79,17 +80,8 @@ export default async function ComunidadPage() {
                 <p className="text-mist-600">Aun no hay conversaciones.</p>
               </div>
             ) : (
-              posts.map(post => (
-                <Link key={post.id} href={`/comunidad/${post.id}`} className="block bg-white rounded-2xl p-6 border border-mist-200 hover:border-paramo-400 hover:shadow-md transition group">
-                  <h3 className="text-xl font-bold text-paramo-900 group-hover:text-paramo-700">{post.title}</h3>
-                  <p className="mt-2 text-sm text-mist-600 line-clamp-3">{post.content}</p>
-                  <div className="mt-4 flex items-center gap-2 text-xs text-mist-500">
-                    <User className="w-3.5 h-3.5" />
-                    <span className="font-medium text-paramo-800">{(post.profiles as any)?.full_name || "Monitor"}</span>
-                    <span>•</span>
-                    <span>{new Date(post.created_at).toLocaleDateString('es-CO')}</span>
-                  </div>
-                </Link>
+              (posts as PostWithAuthor[]).map((post) => (
+                <PostCard key={post.id} post={post} currentUser={user ? { id: user.id, role: profile?.role } : null} />
               ))
             )}
           </div>
