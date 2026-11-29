@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { AppNavbar } from "@/components/AppNavbar";
 import MapView from "@/components/MapView";
 
-export const metadata = { title: "Cuaderno de Campo - Escuela de Paramos" };
+export const metadata = { title: "Cuaderno de Campo - Escuela Comunitaria" };
 
 const CATEGORY_COLORS: Record<string, string> = {
   agua: "bg-cyan-100 text-cyan-700",

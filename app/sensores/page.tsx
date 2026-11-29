@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { AppNavbar } from "@/components/AppNavbar";
 import { SensorDashboard } from "@/components/SensorDashboard";
 
-export const metadata = { title: "Sensores - Escuela de Paramos" };
+export const metadata = { title: "Sensores - Escuela Comunitaria" };
 
 export default async function SensoresPage() {
   const supabase = createClient();

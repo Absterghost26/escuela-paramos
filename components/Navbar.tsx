@@ -32,8 +32,8 @@ export function Navbar({ user }: { user?: { email: string; fullName?: string | n
               <Mountain className="w-5 h-5" />
             </span>
             <div className="flex flex-col leading-tight">
-              <span className="font-bold text-paramo-900 text-sm sm:text-base">Escuela Viva</span>
-              <span className="text-[10px] sm:text-xs text-mist-500 tracking-wide uppercase">de Paramos</span>
+              <span className="font-bold text-paramo-900 text-sm sm:text-base">Escuela Popular</span>
+              <span className="text-[10px] sm:text-xs text-mist-500 tracking-wide uppercase">Comunitaria</span>
             </div>
           </Link>
 

@@ -27,7 +27,7 @@ export function AppNavbar({ user }: { user?: { email: string; fullName?: string 
             <span className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-gradient-to-br from-paramo-500 to-paramo-700 text-white shadow-md shadow-paramo-600/20 group-hover:scale-105 transition-transform">
               <Mountain className="w-4 h-4" />
             </span>
-            <span className="font-bold text-paramo-900 text-sm hidden sm:inline">Escuela Viva</span>
+            <span className="font-bold text-paramo-900 text-sm hidden sm:inline">Escuela Popular</span>
           </Link>
 
           <nav className="hidden md:flex items-center gap-1">

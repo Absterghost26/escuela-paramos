@@ -12,9 +12,9 @@ export function Footer() {
                 <Mountain className="w-5 h-5" />
               </span>
               <div className="flex flex-col leading-tight">
-                <span className="font-bold text-white text-sm">Escuela Viva</span>
+                <span className="font-bold text-white text-sm">Escuela Popular</span>
                 <span className="text-[10px] text-mist-400 uppercase tracking-wide">
-                  de Páramos
+                  Comunitaria
                 </span>
               </div>
             </div>
@@ -44,7 +44,7 @@ export function Footer() {
         </div>
 
         <div className="mt-10 pt-6 border-t border-paramo-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-mist-500">
-          <p>© {new Date().getFullYear()} Escuela Viva de Páramos</p>
+          <p>© {new Date().getFullYear()} Escuela Popular</p>
           <p className="flex items-center gap-1">
             Hecho con <Heart className="w-3 h-3 text-amber-400 fill-amber-400" /> por comunidades del páramo
           </p>

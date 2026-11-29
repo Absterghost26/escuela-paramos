@@ -4,7 +4,7 @@ import { AppNavbar } from "@/components/AppNavbar";
 import { PostCard, type PostWithAuthor } from "@/components/PostCard";
 import { MapPin, BookOpen, MessageSquare, ShieldCheck } from "lucide-react";
 
-export const metadata = { title: "Mi Perfil - Escuela de Paramos" };
+export const metadata = { title: "Mi Perfil - Escuela Comunitaria" };
 
 export default async function PerfilPage() {
   const supabase = createClient();

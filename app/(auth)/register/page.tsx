@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { AuthForm } from "@/components/AuthForm";
 
-export const metadata = { title: "Registro - Escuela Viva de Paramos" };
+export const metadata = { title: "Registro - Escuela Popular" };
 
 export default function RegisterPage() {
   return (

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Escuela Viva de Páramos | Monitoreo Comunitario",
+  title: "Escuela Popular | Monitoreo Comunitario",
   description:
     "Plataforma de formación y monitoreo participativo para la protección de los páramos colombianos.",
 };

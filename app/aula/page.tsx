@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { AppNavbar } from "@/components/AppNavbar";
 import { CourseCard, type CourseWithProgress } from "@/components/CourseCard";
 
-export const metadata = { title: "Aula Viva - Escuela de Paramos" };
+export const metadata = { title: "Aula Viva - Escuela Comunitaria" };
 
 export default async function AulaPage() {
   const supabase = createClient();
