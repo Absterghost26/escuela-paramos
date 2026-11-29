@@ -12,14 +12,28 @@ export async function createPost(_prev: ActionState, formData: FormData): Promis
   
   const title = String(formData.get("title"));
   const content = String(formData.get("content"));
-  const isReport = formData.get("is_report") === "on";
+  
+  const { data: post, error } = await supabase.from("posts").insert({ 
+    author_id: user.id, title, content, type: 'post'
+  }).select("id").single();
+  
+  if (error) return { error: error.message };
+  revalidatePath("/comunidad");
+  redirect(`/comunidad/${post.id}`);
+}
+
+export async function createReport(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "No autenticado" };
+  
+  const title = String(formData.get("title"));
+  const content = String(formData.get("content"));
   const isAnonymous = formData.get("is_anonymous") === "on";
   const contactPhone = String(formData.get("contact_phone") || "");
   const acceptWarning = formData.get("accept_warning") === "on";
 
-  if (isReport && (!contactPhone || !acceptWarning)) {
-    return { error: "Para hacer una denuncia debes aceptar el aviso legal y dejar un celular de contacto." };
-  }
+  if (!contactPhone || !acceptWarning) return { error: "Debes dejar un celular y aceptar el aviso legal." };
 
   let attachmentUrl = null;
   const file = formData.get("attachment") as File | null;
@@ -33,21 +47,22 @@ export async function createPost(_prev: ActionState, formData: FormData): Promis
   }
   
   const { data: post, error } = await supabase.from("posts").insert({ 
-    author_id: user.id, title, content, is_report: isReport, is_anonymous: isAnonymous, attachment_url: attachmentUrl
+    author_id: user.id, title, content, type: 'report', is_report: true, is_anonymous: isAnonymous, attachment_url: attachmentUrl
   }).select("id").single();
   
   if (error) return { error: error.message };
 
-  if (isReport && post) {
+  if (post) {
     const { error: phoneErr } = await supabase.from("post_reports").insert({ post_id: post.id, contact_phone: contactPhone });
     if (phoneErr) {
       await supabase.from("posts").delete().eq("id", post.id);
-      return { error: "Hubo un error de seguridad al guardar el celular." };
+      return { error: "Error de seguridad al guardar el celular." };
     }
     await supabase.from("admin_notifications").insert({ post_id: post.id });
   }
   
   revalidatePath("/comunidad");
+  revalidatePath("/admin/denuncias");
   redirect(`/comunidad/${post.id}`);
 }
 
@@ -66,24 +81,18 @@ export async function createComment(_prev: ActionState, formData: FormData): Pro
   return { error: null };
 }
 
-// Función corregida: Ahora devuelve Promise<void> en lugar de un objeto
 export async function removePost(postId: string) {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "No autenticado" };
-
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
   if (profile?.role !== 'admin') return { error: "No autorizado" };
 
   const { error } = await supabase.from("posts").update({ status: 'removed' }).eq("id", postId);
-  if (error) {
-    return { error: error.message };
-  }
+  if (error) return { error: error.message };
 
   await supabase.from("admin_notifications").update({ is_read: true }).eq("post_id", postId);
-  
   revalidatePath("/comunidad");
-  revalidatePath(`/comunidad/${postId}`);
   revalidatePath("/admin/denuncias");
   return { error: null };
 }

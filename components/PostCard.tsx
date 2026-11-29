@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { User, ShieldAlert, AlertOctagon } from "lucide-react";
+import { User, ShieldAlert, Camera, Leaf } from "lucide-react";
 
 export type PostWithAuthor = {
   id: string;
@@ -8,6 +8,7 @@ export type PostWithAuthor = {
   created_at: string;
   is_anonymous: boolean;
   is_report: boolean;
+  type: string;
   status: string;
   author_id: string;
   attachment_url?: string | null;
@@ -22,14 +23,16 @@ export function PostCard({ post, currentUser }: { post: PostWithAuthor; currentU
   const authorName = showAuthor ? (post.profiles?.full_name || "Monitor Comunitario") : "Denuncia Anónima";
   const isRemoved = post.status === 'removed';
 
-  if (isRemoved && !isAdmin && !isRealAuthor) return null; // Oculto para el público general
+  if (isRemoved && !isAdmin && !isRealAuthor) return null;
 
   return (
     <div className={`bg-white rounded-2xl p-5 sm:p-6 border ${isRemoved ? 'border-red-200 bg-red-50/50' : 'border-mist-200 hover:border-paramo-400 hover:shadow-md'} transition group relative`}>
       
       <div className="absolute top-5 right-5 flex gap-2">
         {isRemoved && <span className="text-xs font-bold text-red-600 bg-red-100 px-2 py-1 rounded-full">RETIRADA</span>}
-        {post.is_report && <span title="Denuncia" className="text-amber-600 bg-amber-50 p-1.5 rounded-full"><ShieldAlert className="w-4 h-4" /></span>}
+        
+        {post.type === 'report' && <span title="Denuncia" className="text-amber-600 bg-amber-50 p-1.5 rounded-full"><ShieldAlert className="w-4 h-4" /></span>}
+        {post.type === 'observation' && <span title="Observación de Campo" className="text-emerald-600 bg-emerald-50 p-1.5 rounded-full"><Camera className="w-4 h-4" /></span>}
       </div>
 
       <Link href={`/comunidad/${post.id}`} className="block pr-16">
