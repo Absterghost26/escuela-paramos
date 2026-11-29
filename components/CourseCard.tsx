@@ -1,10 +1,10 @@
 import Link from "next/link";
 import {
-  BookOpen, Droplets, Bird, Activity, Scale, Clock, ArrowRight,
+  BookOpen, Droplets, Bird, Activity, Scale, Clock, ArrowRight, ShieldAlert,
 } from "lucide-react";
 
 const ICONS: Record<string, typeof BookOpen> = {
-  BookOpen, Droplets, Bird, Activity, Scale,
+  BookOpen, Droplets, Bird, Activity, Scale, ShieldAlert,
 };
 
 const COLORS: Record<string, { bg: string; text: string; ring: string; bar: string; hover: string }> = {
@@ -12,6 +12,7 @@ const COLORS: Record<string, { bg: string; text: string; ring: string; bar: stri
   cyan: { bg: "bg-cyan-100", text: "text-cyan-700", ring: "ring-cyan-200", bar: "bg-cyan-600", hover: "hover:border-cyan-400 hover:shadow-cyan-900/10" },
   amber: { bg: "bg-amber-100", text: "text-amber-700", ring: "ring-amber-200", bar: "bg-amber-500", hover: "hover:border-amber-400 hover:shadow-amber-900/10" },
   emerald: { bg: "bg-emerald-100", text: "text-emerald-700", ring: "ring-emerald-200", bar: "bg-emerald-600", hover: "hover:border-emerald-400 hover:shadow-emerald-900/10" },
+  red: { bg: "bg-red-100", text: "text-red-700", ring: "ring-red-200", bar: "bg-red-600", hover: "hover:border-red-400 hover:shadow-red-900/10" },
 };
 
 export type CourseWithProgress = {
